@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>X-City</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+/* =========================
+   X-CITY MODERN DASHBOARD
+========================= */
+
+:root{
+  --bg:#0b141a;
+  --card:#111b21;
+  --hover:#1f2c34;
+  --border:#222e35;
+  --text:#e9edef;
+  --muted:#8696a0;
+  --primary:#4da3ff;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* ================= TOPBAR ================= */
+
+.topbar{
+  width:100%;
+  height:70px;
+
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  padding:0 18px;
+
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:700;
+  color:var(--primary);
+}
+
+.top-icons{
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+
+.top-icons i{
+  font-size:20px;
+  color:var(--muted);
+  cursor:pointer;
+  transition:.2s;
+}
+
+.top-icons i:hover{
+  color:white;
+}
+
+/* ================= USERS ================= */
+
+.users{
+  width:100%;
+  padding:15px;
+
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:15px;
+}
+
+/* USER CARD */
+
+.user-card{
+  background:var(--card);
+  border:1px solid var(--border);
+
+  border-radius:18px;
+
+  padding:14px;
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  transition:.2s;
+}
+
+.user-card:hover{
+  background:var(--hover);
+  transform:translateY(-2px);
+}
+
+.user-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* PROFILE IMAGE */
+
+.user-left img{
+  width:58px;
+  height:58px;
+
+  border-radius:50%;
+  object-fit:cover;
+
+  border:2px solid var(--primary);
+}
+
+/* USER INFO */
+
+.user-info h3{
+  font-size:16px;
+  margin-bottom:3px;
+}
+
+.user-info p{
+  font-size:13px;
+  color:var(--muted);
+}
+
+/* BUTTON */
+
+.add-btn{
+  width:42px;
+  height:42px;
+
+  border:none;
+  border-radius:50%;
+
+  background:var(--primary);
+  color:white;
+
+  cursor:pointer;
+
+  font-size:16px;
+
+  transition:.2s;
+}
+
+.add-btn:hover{
+  transform:scale(1.08);
+}
+
+/* ================= MOBILE ================= */
+
+@media(max-width:700px){
+
+  .users{
+    grid-template-columns:1fr;
+    padding:10px;
+  }
+
+  .topbar{
+    padding:0 12px;
+  }
+
+  .logo{
+    font-size:20px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= TOPBAR ================= -->
+
+<div class="topbar">
+  <div style="display: flex;">
+<img src="ChatGPT Image May 22, 2026, 03_39_18 PM.png" alt="" style="width: 50px;">
+  <div class="logo" style="margin-top: 23px;"> X-City</div>
+  </div>
+
+  <div class="top-icons">
+    <i class="fa-solid fa-call"></i>
+   <a href="chat.html"><i class="fa-solid fa-comments"></i></a>
+    <a href="video.html"><i class="fa-solid fa-video"></i></a>
+    <i class="fa-solid fa-bell"></i>
+    <i class="fa-solid fa-user-plus"></i> 
+  </div>
+
+</div>
+
+<!-- ================= USERS ================= -->
+
+<div class="users" id="users">
+
+</div>
+
+<!-- ================= FIREBASE ================= -->
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// ================= FIREBASE =================
+
+const firebaseConfig = {
+
+       apiKey: "AIzaSyAjPnE3Km8yo_57t6kpUc7Jj9TtXqeBKew",
+  authDomain: "website-53417.firebaseapp.com",
+  projectId: "website-53417",
+  storageBucket: "website-53417.firebasestorage.app",
+  messagingSenderId: "1049856174962",
+  appId: "1:1049856174962:web:1817fdba2bbbae9c6a8beb",
+  measurementId: "G-QFJHJHLHC4"
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getFirestore(app);
+
+// ================= LOAD USERS =================
+
+const usersContainer = document.getElementById("users");
+
+async function loadUsers(){
+
+  const q = query(
+    collection(db,"users"),
+    where("app","==","x-city")
+  );
+
+  const snapshot = await getDocs(q);
+
+  usersContainer.innerHTML = "";
+
+  snapshot.forEach(doc => {
+
+    const user = doc.data();
+
+    const card = document.createElement("div");
+
+    card.className = "user-card";
+
+    card.innerHTML = `
+
+      <div class="user-left">
+
+        <img src="${user.image}" />
+
+        <div class="user-info">
+          <h3>${user.username}</h3>
+          <p>${user.phone || "X-City User"}</p>
+        </div>
+
+      </div>
+
+      <button class="add-btn">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+
+    `;
+
+    usersContainer.appendChild(card);
+
+  });
+
+}
+
+loadUsers();
+
+</script>
+
+</body>
+</html>

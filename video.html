@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>X-City Videos</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+:root{
+  --primary:#4da3ff;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,sans-serif;
+}
+
+body{
+  background:black;
+  color:white;
+  overflow-x:hidden;
+}
+
+/* HEADER */
+
+.header{
+  position:fixed;
+  top:0;
+  left:0;
+
+  width:100%;
+  height:70px;
+
+  background:rgba(0,0,0,0.7);
+
+  backdrop-filter:blur(10px);
+
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  padding:0 15px;
+
+  z-index:100;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+  color:var(--primary);
+}
+
+.my-profile{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.my-profile img{
+  width:45px;
+  height:45px;
+
+  border-radius:50%;
+  object-fit:cover;
+
+  border:2px solid var(--primary);
+}
+
+.upload-btn{
+  width:45px;
+  height:45px;
+
+  border:none;
+  border-radius:50%;
+
+  background:var(--primary);
+  color:white;
+
+  cursor:pointer;
+}
+
+/* MODAL */
+
+.modal{
+  position:fixed;
+  inset:0;
+
+  background:rgba(0,0,0,0.7);
+
+  display:none;
+  align-items:center;
+  justify-content:center;
+
+  z-index:200;
+}
+
+.modal.active{
+  display:flex;
+}
+
+.modal-card{
+  width:350px;
+
+  background:#111b21;
+
+  padding:20px;
+
+  border-radius:15px;
+}
+
+.modal-card input,
+.modal-card textarea{
+  width:100%;
+
+  margin-top:10px;
+
+  padding:12px;
+
+  border:none;
+  outline:none;
+
+  border-radius:10px;
+
+  background:#202c33;
+  color:white;
+}
+
+.modal-card button{
+  width:100%;
+  height:45px;
+
+  margin-top:12px;
+
+  border:none;
+  border-radius:10px;
+
+  background:var(--primary);
+  color:white;
+
+  cursor:pointer;
+}
+
+/* FEED */
+
+.feed{
+  padding-top:80px;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+
+  gap:20px;
+}
+
+/* VIDEO */
+
+.video-card{
+  width:400px;
+  max-width:100%;
+
+  position:relative;
+}
+
+.video-player{
+  width:100%;
+  height:90vh;
+
+  object-fit:cover;
+
+  background:black;
+
+  border-radius:15px;
+}
+
+/* USER */
+
+.video-user{
+  position:absolute;
+
+  left:15px;
+  bottom:80px;
+
+  display:flex;
+  align-items:center;
+
+  gap:10px;
+
+  z-index:10;
+
+  cursor:pointer;
+}
+
+.profile-wrapper{
+  position:relative;
+}
+
+.video-user img{
+  width:50px;
+  height:50px;
+
+  border-radius:50%;
+  object-fit:cover;
+
+  border:2px solid white;
+}
+
+/* FOLLOW BUTTON */
+
+.follow-btn{
+  position:absolute;
+
+  right:-5px;
+  bottom:-5px;
+
+  width:22px;
+  height:22px;
+
+  border-radius:50%;
+
+  background:var(--primary);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  font-size:12px;
+
+  border:2px solid black;
+
+  cursor:pointer;
+}
+
+/* ACTIONS */
+
+.actions{
+  position:absolute;
+
+  right:15px;
+  bottom:120px;
+
+  display:flex;
+  flex-direction:column;
+
+  gap:20px;
+
+  z-index:10;
+}
+
+.actions i{
+  font-size:24px;
+  cursor:pointer;
+}
+
+.count{
+  font-size:13px;
+  text-align:center;
+}
+
+.delete-btn{
+  color:red;
+}
+
+/* CAPTION */
+
+.caption{
+  position:absolute;
+
+  left:15px;
+  bottom:20px;
+
+  width:80%;
+}
+
+/* COMMENTS */
+
+.comments-box{
+  position:absolute;
+
+  left:0;
+  bottom:0;
+
+  width:100%;
+  max-height:250px;
+
+  overflow-y:auto;
+
+  background:rgba(0,0,0,0.95);
+
+  padding:15px;
+
+  display:none;
+
+  border-radius:15px 15px 0 0;
+
+  z-index:50;
+}
+
+.comments-box.active{
+  display:block;
+}
+
+.comment-item{
+  margin-bottom:12px;
+}
+
+.comment-item strong{
+  color:var(--primary);
+}
+
+.comment-input-area{
+  display:flex;
+  gap:10px;
+
+  margin-top:15px;
+}
+
+.comment-input-area input{
+  flex:1;
+
+  height:40px;
+
+  border:none;
+  outline:none;
+
+  border-radius:20px;
+
+  padding:0 15px;
+
+  background:#202c33;
+  color:white;
+}
+
+.comment-input-area button{
+  width:45px;
+  height:40px;
+
+  border:none;
+
+  border-radius:50%;
+
+  background:var(--primary);
+  color:white;
+
+  cursor:pointer;
+}
+
+/* MOBILE */
+
+@media(max-width:500px){
+
+  .video-card{
+    width:100%;
+  }
+
+  .video-player{
+    height:100vh;
+    border-radius:0;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+  <div style="display: flex;">
+<img src="ChatGPT Image May 22, 2026, 03_39_18 PM.png" alt="" style="width: 50px;">
+  <div class="logo" style="margin-top: 23px;"> X-City</div>
+  </div>
+
+  <div class="my-profile">
+
+    <img
+      id="myProfileImage"
+      src="ChatGPT Image May 22, 2026, 03_39_18 PM.png"
+    >
+
+    <button
+      class="upload-btn"
+      id="openModal"
+    >
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+  </div>
+
+</div>
+
+<!-- MODAL -->
+
+<div class="modal" id="modal">
+
+  <div class="modal-card">
+
+    <h2>Upload Video 🎥</h2>
+
+    <input
+      type="file"
+      id="videoFile"
+      accept="video/*"
+    >
+
+    <textarea
+      id="caption"
+      placeholder="Write caption..."
+    ></textarea>
+
+    <button id="uploadBtn">
+      Upload Video
+    </button>
+
+  </div>
+
+</div>
+
+<!-- FEED -->
+
+<div class="feed" id="feed"></div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+
+  getFirestore,
+
+  collection,
+
+  addDoc,
+
+  query,
+
+  orderBy,
+
+  serverTimestamp,
+
+  deleteDoc,
+
+  doc,
+
+  updateDoc,
+
+  increment,
+
+  onSnapshot,
+
+  getDoc,
+
+  setDoc,
+
+  arrayUnion
+
+}
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+import {
+
+  getAuth,
+
+  onAuthStateChanged
+
+}
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+/* FIREBASE */
+
+const firebaseConfig = {
+
+         apiKey: "AIzaSyAjPnE3Km8yo_57t6kpUc7Jj9TtXqeBKew",
+      authDomain: "website-53417.firebaseapp.com",
+      projectId: "website-53417",
+      storageBucket: "website-53417.firebasestorage.app",
+      messagingSenderId: "1049856174962",
+      appId: "1:1049856174962:web:1817fdba2bbbae9c6a8beb",
+      measurementId: "G-QFJHJHLHC4"
+
+};
+
+const app =
+initializeApp(firebaseConfig);
+
+const db =
+getFirestore(app);
+
+const auth =
+getAuth(app);
+
+/* ELEMENTS */
+
+const modal =
+document.getElementById("modal");
+
+const openModal =
+document.getElementById("openModal");
+
+const uploadBtn =
+document.getElementById("uploadBtn");
+
+const videoFile =
+document.getElementById("videoFile");
+
+const caption =
+document.getElementById("caption");
+
+const feed =
+document.getElementById("feed");
+
+const myProfileImage =
+document.getElementById("myProfileImage");
+
+/* PROFILE */
+
+myProfileImage.src =
+localStorage.getItem("image")
+||
+"https://i.imgur.com/HeIi0wU.png";
+
+/* AUTH */
+
+onAuthStateChanged(auth,
+async (user)=>{
+
+  if(user){
+
+    await setDoc(
+      doc(db,"users",user.uid),
+      {
+
+        uid:user.uid,
+
+        username:
+        localStorage.getItem(
+          "username"
+        ) || "User",
+
+        image:
+        localStorage.getItem(
+          "image"
+        ) || "",
+
+        following:[]
+
+      },
+      { merge:true }
+    );
+
+    loadVideos();
+
+  }
+
+});
+
+/* OPEN MODAL */
+
+openModal.onclick = ()=>{
+
+  modal.classList.add("active");
+
+};
+
+/* CLOSE MODAL */
+
+modal.onclick = (e)=>{
+
+  if(e.target === modal){
+
+    modal.classList.remove("active");
+
+  }
+
+};
+
+/* UPLOAD VIDEO */
+
+uploadBtn.onclick =
+async ()=>{
+
+  const file =
+  videoFile.files[0];
+
+  if(!file){
+
+    alert("Select video");
+
+    return;
+
+  }
+
+  try{
+
+    uploadBtn.innerText =
+    "Uploading...";
+
+    uploadBtn.disabled = true;
+
+    const userRef =
+    doc(
+      db,
+      "users",
+      auth.currentUser.uid
+    );
+
+    const userSnap =
+    await getDoc(userRef);
+
+    const userData =
+    userSnap.data();
+
+    const formData =
+    new FormData();
+
+    formData.append(
+      "file",
+      file
+    );
+
+    formData.append(
+      "upload_preset",
+      "emmanuel"
+    );
+
+    const response =
+    await fetch(
+      "https://api.cloudinary.com/v1_1/dtdvur5lw/auto/upload",
+      {
+        method:"POST",
+        body:formData
+      }
+    );
+
+    const data =
+    await response.json();
+
+    const videoUrl =
+    data.secure_url.replace(
+      "/upload/",
+      "/upload/f_mp4,q_auto/"
+    );
+
+    await addDoc(
+      collection(db,"videos"),
+      {
+
+        uid:
+        auth.currentUser.uid,
+
+        username:
+        userData.username,
+
+        userImage:
+        userData.image,
+
+        videoUrl:
+        videoUrl,
+
+        caption:
+        caption.value,
+
+        likes:0,
+
+        comments:[],
+
+        createdAt:
+        serverTimestamp()
+
+      }
+    );
+
+    modal.classList.remove("active");
+
+    uploadBtn.innerText =
+    "Upload Video";
+
+    uploadBtn.disabled = false;
+
+    videoFile.value = "";
+
+    caption.value = "";
+
+  }catch(err){
+
+    console.log(err);
+
+  }
+
+};
+
+/* LOAD VIDEOS */
+
+function loadVideos(){
+
+  const q =
+  query(
+    collection(db,"videos"),
+    orderBy(
+      "createdAt",
+      "desc"
+    )
+  );
+
+  onSnapshot(q,(snapshot)=>{
+
+    feed.innerHTML = "";
+
+    snapshot.forEach(videoDoc=>{
+
+      const video =
+      videoDoc.data();
+
+      const videoId =
+      videoDoc.id;
+
+      const comments =
+      video.comments || [];
+
+      const isOwner =
+        auth.currentUser.uid ===
+        video.uid;
+
+      const div =
+      document.createElement(
+        "div"
+      );
+
+      div.className =
+      "video-card";
+
+      div.innerHTML = `
+
+        <video
+          class="video-player"
+          autoplay
+          muted
+          loop
+          controls
+          playsinline
+        >
+
+          <source
+            src="${video.videoUrl}"
+            type="video/mp4"
+          >
+
+        </video>
+
+        <div
+          class="video-user"
+        >
+
+          <div class="profile-wrapper">
+
+            <img
+              src="${
+                video.userImage ||
+                'https://i.imgur.com/HeIi0wU.png'
+              }"
+            >
+
+            ${
+              !isOwner
+              ?
+              `
+              <div
+                class="follow-btn"
+                data-uid="${video.uid}"
+              >
+                <i class="fa-solid fa-plus"></i>
+              </div>
+              `
+              :
+              ""
+            }
+
+          </div>
+
+          <div>
+
+            <h4>
+              ${video.username}
+            </h4>
+
+            <p>
+              X-City Creator
+            </p>
+
+          </div>
+
+        </div>
+
+        <div class="actions">
+
+          <div>
+
+            <i
+              class="fa-solid fa-heart like-btn"
+              data-id="${videoId}"
+            ></i>
+
+            <div class="count">
+              ${video.likes || 0}
+            </div>
+
+          </div>
+
+          <div>
+
+            <i
+              class="fa-solid fa-comment comment-btn"
+              data-id="${videoId}"
+            ></i>
+
+            <div class="count">
+              ${comments.length}
+            </div>
+
+          </div>
+
+          <div>
+
+            <i
+              class="fa-solid fa-share share-btn"
+              data-url="${video.videoUrl}"
+            ></i>
+
+          </div>
+
+          ${
+            isOwner
+            ?
+            `
+            <i
+              class="fa-solid fa-trash delete-btn"
+              data-id="${videoId}"
+            ></i>
+            `
+            :
+            ""
+          }
+
+        </div>
+
+        <div class="caption">
+          ${video.caption || ""}
+        </div>
+
+        <div
+          class="comments-box"
+          id="comments-${videoId}"
+        >
+
+          ${comments.map(comment=>`
+
+            <div class="comment-item">
+
+              <strong>
+                ${comment.username}
+              </strong>
+
+              <br>
+
+              ${comment.text}
+
+            </div>
+
+          `).join("")}
+
+          <div class="comment-input-area">
+
+            <input
+              type="text"
+              placeholder="Write comment..."
+              id="input-${videoId}"
+            >
+
+            <button
+              class="send-comment"
+              data-id="${videoId}"
+            >
+
+              <i class="fa-solid fa-paper-plane"></i>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      `;
+
+      feed.appendChild(div);
+
+    });
+
+    /* LIKE */
+
+    document.querySelectorAll(
+      ".like-btn"
+    )
+    .forEach(btn=>{
+
+      btn.onclick =
+      async ()=>{
+
+        const id =
+        btn.dataset.id;
+
+        const currentVideo =
+        snapshot.docs.find(
+          d=>d.id===id
+        );
+
+        const video =
+        currentVideo.data();
+
+        await updateDoc(
+          doc(db,"videos",id),
+          {
+            likes:
+            increment(1)
+          }
+        );
+
+        if(
+          video.uid !==
+          auth.currentUser.uid
+        ){
+
+          await addDoc(
+            collection(
+              db,
+              "notifications"
+            ),
+            {
+
+              receiverId:
+              video.uid,
+
+              senderName:
+              localStorage.getItem(
+                "username"
+              ) || "User",
+
+              senderImage:
+              localStorage.getItem(
+                "image"
+              ) || "",
+
+              text:
+              "liked your video ❤️",
+
+              createdAt:
+              serverTimestamp()
+
+            }
+          );
+
+        }
+
+      };
+
+    });
+
+    /* COMMENTS */
+
+    document.querySelectorAll(
+      ".comment-btn"
+    )
+    .forEach(btn=>{
+
+      btn.onclick = ()=>{
+
+        const id =
+        btn.dataset.id;
+
+        document
+        .getElementById(
+          `comments-${id}`
+        )
+        .classList.toggle(
+          "active"
+        );
+
+      };
+
+    });
+
+    /* SEND COMMENT */
+
+    document.querySelectorAll(
+      ".send-comment"
+    )
+    .forEach(btn=>{
+
+      btn.onclick =
+      async ()=>{
+
+        const id =
+        btn.dataset.id;
+
+        const input =
+        document.getElementById(
+          `input-${id}`
+        );
+
+        const text =
+        input.value.trim();
+
+        if(!text) return;
+
+        const currentVideo =
+        snapshot.docs.find(
+          d=>d.id===id
+        );
+
+        const oldComments =
+        currentVideo.data()
+        .comments || [];
+
+        oldComments.push({
+
+          username:
+          localStorage.getItem(
+            "username"
+          ) || "User",
+
+          text:text
+
+        });
+
+        await updateDoc(
+          doc(db,"videos",id),
+          {
+            comments:
+            oldComments
+          }
+        );
+
+        await addDoc(
+          collection(
+            db,
+            "notifications"
+          ),
+          {
+
+            receiverId:
+            currentVideo.data().uid,
+
+            senderName:
+            localStorage.getItem(
+              "username"
+            ) || "User",
+
+            senderImage:
+            localStorage.getItem(
+              "image"
+            ) || "",
+
+            text:
+            "commented on your video 💬",
+
+            createdAt:
+            serverTimestamp()
+
+          }
+        );
+
+        input.value = "";
+
+      };
+
+    });
+
+    /* SHARE */
+
+    document.querySelectorAll(
+      ".share-btn"
+    )
+    .forEach(btn=>{
+
+      btn.onclick =
+      async ()=>{
+
+        const url =
+        btn.dataset.url;
+
+        if(navigator.share){
+
+          navigator.share({
+
+            title:
+            "X-City Video",
+
+            text:
+            "Check this out 🔥",
+
+            url:url
+
+          });
+
+        }else{
+
+          navigator.clipboard
+          .writeText(url);
+
+          alert(
+            "Link copied 🔥"
+          );
+
+        }
+
+      };
+
+    });
+
+    /* DELETE */
+
+    document.querySelectorAll(
+      ".delete-btn"
+    )
+    .forEach(btn=>{
+
+      btn.onclick =
+      async ()=>{
+
+        const ok =
+        confirm(
+          "Delete video?"
+        );
+
+        if(!ok) return;
+
+        await deleteDoc(
+          doc(
+            db,
+            "videos",
+            btn.dataset.id
+          )
+        );
+
+      };
+
+    });
+
+    /* FOLLOW */
+
+    document.querySelectorAll(
+      ".follow-btn"
+    )
+    .forEach(btn=>{
+
+      btn.onclick =
+      async ()=>{
+
+        const uid =
+        btn.dataset.uid;
+
+        await updateDoc(
+
+          doc(
+            db,
+            "users",
+            auth.currentUser.uid
+          ),
+
+          {
+
+            following:
+            arrayUnion(uid)
+
+          }
+
+        );
+
+        btn.innerHTML =
+        `<i class="fa-solid fa-check"></i>`;
+
+        btn.style.background =
+        "green";
+
+        alert("Followed 🔥");
+
+      };
+
+    });
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>

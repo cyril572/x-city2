@@ -1,0 +1,226 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Poppins', sans-serif;
+
+  background:#020617;
+
+  min-height:100vh;
+
+  overflow-x:hidden;
+
+  color:white;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  padding:20px;
+}
+
+
+/* CARD */
+
+.card{
+  width:100%;
+
+  max-width:420px;
+
+  background:#0f172a;
+
+  border-radius:28px;
+
+  padding:30px 22px;
+}
+
+
+/* TOP */
+
+.top{
+  text-align:center;
+
+  margin-bottom:30px;
+}
+
+.logo{
+  width:75px;
+  height:75px;
+
+  margin:auto;
+
+  border-radius:22px;
+
+  background:linear-gradient(
+    135deg,
+    #06b6d4,
+    #2563eb
+  );
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  margin-bottom:18px;
+}
+
+.logo i{
+  font-size:30px;
+}
+
+.top h2{
+  font-size:30px;
+
+  margin-bottom:8px;
+}
+
+.top p{
+  color:#64748b;
+
+  font-size:14px;
+}
+
+
+/* IMAGE */
+
+.image-box{
+  width:120px;
+  height:120px;
+
+  margin:auto;
+
+  position:relative;
+
+  margin-bottom:28px;
+}
+
+.image-box img{
+  width:100%;
+  height:100%;
+
+  border-radius:50%;
+
+  object-fit:cover;
+
+  border:4px solid #1e293b;
+}
+
+.image-box label{
+  position:absolute;
+
+  bottom:0;
+  right:0;
+
+  width:38px;
+  height:38px;
+
+  border-radius:50%;
+
+  background:#2563eb;
+
+  display:flex;
+  justify-content:center;
+  align-items:center;
+
+  cursor:pointer;
+}
+
+
+/* INPUTS */
+
+.input-box{
+  position:relative;
+
+  margin-bottom:18px;
+}
+
+.input-box i{
+  position:absolute;
+
+  top:17px;
+  left:16px;
+
+  color:#64748b;
+}
+
+.input-box input{
+  width:100%;
+
+  padding:15px 15px 15px 50px;
+
+  border:none;
+  outline:none;
+
+  border-radius:16px;
+
+  background:#111827;
+
+  color:white;
+
+  font-size:15px;
+}
+
+.input-box input::placeholder{
+  color:#64748b;
+}
+
+
+/* BUTTON */
+
+button{
+  width:100%;
+
+  padding:15px;
+
+  border:none;
+
+  border-radius:16px;
+
+  background:linear-gradient(
+    135deg,
+    #06b6d4,
+    #2563eb
+  );
+
+  color:white;
+
+  font-size:15px;
+  font-weight:600;
+
+  cursor:pointer;
+
+  margin-top:10px;
+}
+
+
+/* MESSAGE */
+
+#message{
+  text-align:center;
+
+  margin-top:18px;
+
+  color:#38bdf8;
+
+  font-size:14px;
+}
+
+
+/* TABLET */
+
+@media(min-width:768px){
+
+  .card{
+    padding:40px;
+  }
+
+  .top h2{
+    font-size:34px;
+  }
+
+}

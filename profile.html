@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>X-City Profile</title>
+
+<style>
+
+:root {
+  --bg: #0b0f17;
+  --card: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --muted: #9aa4b2;
+  --primary: #4da3ff;
+  --primary-dark: #2f7de0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background:
+    radial-gradient(circle at top left, #1a2a4a 0%, transparent 40%),
+    radial-gradient(circle at bottom right, #101a2d 0%, transparent 45%),
+    var(--bg);
+  color: var(--text);
+}
+ :root {
+  --bg: #0a0f1c;
+  --card: rgba(255, 255, 255, 0.06);
+  --stroke: rgba(255, 255, 255, 0.10);
+  --text: #ffffff;
+  --muted: #9aa4b2;
+  --primary: #4da3ff;
+  --primary2: #2f7de0;
+  --danger: #ff4d6d;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background:
+    radial-gradient(circle at top left, #1b2a4a 0%, transparent 45%),
+    radial-gradient(circle at bottom right, #0f1a2d 0%, transparent 45%),
+    var(--bg);
+}
+
+/* CARD */
+.profile-card {
+  width: 380px;
+  padding: 28px;
+
+  border-radius: 20px;
+
+  background: var(--card);
+  backdrop-filter: blur(18px);
+
+  border: 1px solid var(--stroke);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.7);
+
+  text-align: center;
+
+  animation: fadeIn 0.5s ease;
+}
+
+/* TITLE */
+.profile-card h2 {
+  font-size: 22px;
+  margin-bottom: 18px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+/* PROFILE IMAGE */
+#preview {
+  width: 120px;
+  height: 120px;
+
+  border-radius: 50%;
+  object-fit: cover;
+
+  border: 3px solid rgba(77, 163, 255, 0.7);
+  box-shadow: 0 0 30px rgba(77, 163, 255, 0.25);
+
+  margin-bottom: 12px;
+
+  transition: 0.3s ease;
+}
+
+#preview:hover {
+  transform: scale(1.05);
+}
+
+/* FILE INPUT */
+input[type="file"] {
+  width: 100%;
+  padding: 10px;
+
+  background: rgba(255, 255, 255, 0.05);
+
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+
+  color: var(--muted);
+
+  margin-bottom: 10px;
+}
+
+/* TEXT INPUTS */
+input[type="text"],
+input[type="tel"] {
+  width: 100%;
+  padding: 12px 14px;
+
+  margin-top: 10px;
+
+  background: rgba(255, 255, 255, 0.05);
+
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+
+  color: var(--text);
+  outline: none;
+
+  transition: 0.25s ease;
+}
+
+input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.2);
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 13px;
+
+  margin-top: 14px;
+
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  border: none;
+  border-radius: 12px;
+
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+
+  box-shadow: 0 10px 30px rgba(77, 163, 255, 0.25);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(77, 163, 255, 0.35);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* MESSAGE */
+#message {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 480px) {
+  .profile-card {
+    width: 92%;
+    padding: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="profile-card">
+  <img src="ChatGPT Image May 22, 2026, 03_39_18 PM.png" alt="" style="width: 100px;">
+  <h2>X-City Profile</i></h2>
+  
+  <!-- IMAGE PREVIEW -->
+  <img id="preview" src="https://i.pravatar.cc/150" />
+
+  <!-- FILE INPUT -->
+  <input type="file" id="profileImage" accept="image/*">
+
+  <!-- USER INFO -->
+  <input type="text" id="username" placeholder="Username">
+  <input type="tel" id="phone" placeholder="Phone number">
+
+  <!-- SAVE -->
+  <button id="saveBtn">Save Profile</button>
+
+  <p id="message"></p>
+
+</div>
+
+<!-- JS -->
+<script type="module" src="profile.js"></script>
+
+</body>
+</html>

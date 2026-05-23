@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>X-City Calls</title>
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Segoe UI,sans-serif;
+}
+
+body{
+  background:black;
+  overflow:hidden;
+  color:white;
+}
+
+/* VIDEO AREA */
+
+.video-container{
+  position:relative;
+  width:100%;
+  height:100vh;
+}
+
+#remoteVideo{
+  width:100%;
+  height:100vh;
+
+  object-fit:cover;
+
+  background:#111;
+}
+
+#localVideo{
+  position:absolute;
+
+  top:20px;
+  right:20px;
+
+  width:140px;
+  height:200px;
+
+  border-radius:20px;
+
+  border:2px solid white;
+
+  object-fit:cover;
+
+  background:#222;
+
+  z-index:10;
+}
+
+/* TOP INFO */
+
+.top-bar{
+  position:absolute;
+
+  top:20px;
+  left:20px;
+
+  z-index:20;
+
+  background:rgba(0,0,0,0.5);
+
+  padding:12px 18px;
+
+  border-radius:15px;
+}
+
+.top-bar h2{
+  font-size:18px;
+}
+
+.top-bar p{
+  margin-top:5px;
+  color:#bbb;
+}
+
+/* CONTROLS */
+
+.controls{
+  position:absolute;
+
+  bottom:35px;
+  left:50%;
+
+  transform:translateX(-50%);
+
+  display:flex;
+  gap:20px;
+
+  z-index:20;
+}
+
+.call-btn{
+  width:70px;
+  height:70px;
+
+  border:none;
+  border-radius:50%;
+
+  color:white;
+
+  font-size:24px;
+
+  cursor:pointer;
+
+  transition:0.3s;
+}
+
+.call-btn:hover{
+  transform:scale(1.1);
+}
+
+.voice{
+  background:#4da3ff;
+}
+
+.video{
+  background:#00b894;
+}
+
+.end{
+  background:red;
+}
+
+.mute{
+  background:#555;
+}
+
+.camera{
+  background:#6c5ce7;
+}
+
+/* INCOMING */
+
+.incoming{
+  position:absolute;
+
+  inset:0;
+
+  background:rgba(0,0,0,0.9);
+
+  display:none;
+  align-items:center;
+  justify-content:center;
+
+  z-index:100;
+}
+
+.incoming.active{
+  display:flex;
+}
+
+.incoming-card{
+  text-align:center;
+}
+
+.incoming-card img{
+  width:120px;
+  height:120px;
+
+  border-radius:50%;
+  object-fit:cover;
+
+  border:3px solid white;
+}
+
+.incoming-card h1{
+  margin-top:20px;
+}
+
+.incoming-actions{
+  margin-top:30px;
+
+  display:flex;
+  justify-content:center;
+
+  gap:25px;
+}
+
+.answer,
+.reject{
+  width:70px;
+  height:70px;
+
+  border:none;
+  border-radius:50%;
+
+  font-size:24px;
+
+  color:white;
+
+  cursor:pointer;
+}
+
+.answer{
+  background:#00b894;
+}
+
+.reject{
+  background:red;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px){
+
+  #localVideo{
+    width:120px;
+    height:170px;
+  }
+
+  .controls{
+    gap:15px;
+  }
+
+  .call-btn{
+    width:65px;
+    height:65px;
+  }
+
+}
+
+@media(max-width:600px){
+
+  #localVideo{
+
+    width:95px;
+    height:140px;
+
+    top:15px;
+    right:15px;
+
+    border-radius:15px;
+  }
+
+  .top-bar{
+
+    top:15px;
+    left:15px;
+
+    padding:10px 14px;
+
+    max-width:80%;
+  }
+
+  .top-bar h2{
+    font-size:16px;
+  }
+
+  .top-bar p{
+    font-size:13px;
+  }
+
+  .controls{
+
+    width:100%;
+
+    left:0;
+
+    transform:none;
+
+    justify-content:center;
+
+    gap:12px;
+
+    padding:0 10px;
+  }
+
+  .call-btn{
+
+    width:58px;
+    height:58px;
+
+    font-size:20px;
+  }
+
+  .incoming-card img{
+    width:100px;
+    height:100px;
+  }
+
+}
+
+@media(max-width:380px){
+
+  #localVideo{
+
+    width:80px;
+    height:120px;
+  }
+
+  .call-btn{
+
+    width:52px;
+    height:52px;
+
+    font-size:18px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="video-container">
+
+  <!-- REMOTE VIDEO -->
+
+  <video
+    id="remoteVideo"
+    autoplay
+    playsinline
+  ></video>
+
+  <!-- LOCAL VIDEO -->
+
+  <video
+    id="localVideo"
+    autoplay
+    muted
+    playsinline
+  ></video>
+
+  <!-- INFO -->
+
+  <div class="top-bar">
+
+    <h2>
+      X-City Call
+    </h2>
+
+    <p id="callStatus">
+      Ready
+    </p>
+
+  </div>
+
+  <!-- CONTROLS -->
+
+  <div class="controls">
+
+    <button
+      class="call-btn voice"
+      id="voiceBtn"
+    >
+      <i class="fa-solid fa-phone"></i>
+    </button>
+
+    <button
+      class="call-btn video"
+      id="videoBtn"
+    >
+      <i class="fa-solid fa-video"></i>
+    </button>
+
+    <button
+      class="call-btn mute"
+      id="muteBtn"
+    >
+      <i class="fa-solid fa-microphone"></i>
+    </button>
+
+    <button
+      class="call-btn camera"
+      id="cameraBtn"
+    >
+      <i class="fa-solid fa-camera"></i>
+    </button>
+
+    <button
+      class="call-btn end"
+      id="endBtn"
+    >
+      <i class="fa-solid fa-phone-slash"></i>
+    </button>
+
+  </div>
+
+  <!-- INCOMING -->
+
+  <div
+    class="incoming"
+    id="incoming"
+  >
+
+    <div class="incoming-card">
+
+      <img
+        src="https://i.imgur.com/HeIi0wU.png"
+      >
+
+      <h1>
+        Incoming Call
+      </h1>
+
+      <div class="incoming-actions">
+
+        <button
+          class="answer"
+          id="acceptBtn"
+        >
+          <i class="fa-solid fa-phone"></i>
+        </button>
+
+        <button
+          class="reject"
+          id="rejectBtn"
+        >
+          <i class="fa-solid fa-phone-slash"></i>
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+
+  getFirestore,
+
+  doc,
+
+  setDoc,
+
+  updateDoc,
+
+  onSnapshot,
+
+  deleteDoc
+
+}
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* FIREBASE */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAjPnE3Km8yo_57t6kpUc7Jj9TtXqeBKew",
+  authDomain: "website-53417.firebaseapp.com",
+  projectId: "website-53417",
+  storageBucket: "website-53417.firebasestorage.app",
+  messagingSenderId: "1049856174962",
+  appId: "1:1049856174962:web:1817fdba2bbbae9c6a8beb",
+  measurementId: "G-QFJHJHLHC4"
+};
+
+const app =
+initializeApp(firebaseConfig);
+
+const db =
+getFirestore(app);
+
+/* ELEMENTS */
+
+const localVideo =
+document.getElementById(
+  "localVideo"
+);
+
+const remoteVideo =
+document.getElementById(
+  "remoteVideo"
+);
+
+const callStatus =
+document.getElementById(
+  "callStatus"
+);
+
+const incoming =
+document.getElementById(
+  "incoming"
+);
+
+const acceptBtn =
+document.getElementById(
+  "acceptBtn"
+);
+
+const rejectBtn =
+document.getElementById(
+  "rejectBtn"
+);
+
+const voiceBtn =
+document.getElementById(
+  "voiceBtn"
+);
+
+const videoBtn =
+document.getElementById(
+  "videoBtn"
+);
+
+const muteBtn =
+document.getElementById(
+  "muteBtn"
+);
+
+const cameraBtn =
+document.getElementById(
+  "cameraBtn"
+);
+
+const endBtn =
+document.getElementById(
+  "endBtn"
+);
+
+/* RTC */
+
+let localStream;
+let remoteStream;
+let peerConnection;
+
+let muted = false;
+let cameraOff = false;
+
+const servers = {
+
+  iceServers:[
+    {
+      urls:[
+        "stun:stun.l.google.com:19302"
+      ]
+    }
+  ]
+
+};
+
+const callId =
+"xcity-room";
+
+/* START MEDIA */
+
+async function startMedia(
+  video=true
+){
+
+  localStream =
+  await navigator
+  .mediaDevices
+  .getUserMedia({
+
+    video:video,
+    audio:true
+
+  });
+
+  remoteStream =
+  new MediaStream();
+
+  localVideo.srcObject =
+  localStream;
+
+  remoteVideo.srcObject =
+  remoteStream;
+
+  peerConnection =
+  new RTCPeerConnection(
+    servers
+  );
+
+  localStream
+  .getTracks()
+  .forEach(track=>{
+
+    peerConnection
+    .addTrack(
+      track,
+      localStream
+    );
+
+  });
+
+  peerConnection.ontrack =
+  event=>{
+
+    event.streams[0]
+    .getTracks()
+    .forEach(track=>{
+
+      remoteStream
+      .addTrack(track);
+
+    });
+
+  };
+
+}
+
+/* CREATE CALL */
+
+async function createCall(
+  video=true
+){
+
+  callStatus.innerText =
+  "Calling...";
+
+  await startMedia(video);
+
+  const offer =
+  await peerConnection
+  .createOffer();
+
+  await peerConnection
+  .setLocalDescription(
+    offer
+  );
+
+  await setDoc(
+
+    doc(
+      db,
+      "calls",
+      callId
+    ),
+
+    {
+
+      offer:
+      JSON.stringify(
+        offer
+      ),
+
+      type:
+      video
+      ? "video"
+      : "voice"
+
+    }
+
+  );
+
+  listenAnswer();
+
+}
+
+/* ANSWER */
+
+async function answerCall(data){
+
+  incoming.classList.remove(
+    "active"
+  );
+
+  await startMedia(
+    data.type === "video"
+  );
+
+  const offer =
+  JSON.parse(data.offer);
+
+  await peerConnection
+  .setRemoteDescription(
+
+    new RTCSessionDescription(
+      offer
+    )
+
+  );
+
+  const answer =
+  await peerConnection
+  .createAnswer();
+
+  await peerConnection
+  .setLocalDescription(
+    answer
+  );
+
+  await updateDoc(
+
+    doc(
+      db,
+      "calls",
+      callId
+    ),
+
+    {
+
+      answer:
+      JSON.stringify(
+        answer
+      )
+
+    }
+
+  );
+
+  callStatus.innerText =
+  "Connected";
+
+}
+
+/* LISTEN ANSWER */
+
+function listenAnswer(){
+
+  onSnapshot(
+
+    doc(
+      db,
+      "calls",
+      callId
+    ),
+
+    async snapshot=>{
+
+      const data =
+      snapshot.data();
+
+      if(
+        data?.answer
+        &&
+        !peerConnection
+        .currentRemoteDescription
+      ){
+
+        const answer =
+        JSON.parse(
+          data.answer
+        );
+
+        await peerConnection
+        .setRemoteDescription(
+
+          new RTCSessionDescription(
+            answer
+          )
+
+        );
+
+        callStatus.innerText =
+        "Connected";
+
+      }
+
+    }
+
+  );
+
+}
+
+/* INCOMING CALL */
+
+onSnapshot(
+
+  doc(
+    db,
+    "calls",
+    callId
+  ),
+
+  snapshot=>{
+
+    const data =
+    snapshot.data();
+
+    if(
+      data?.offer
+      &&
+      !peerConnection
+    ){
+
+      incoming.classList.add(
+        "active"
+      );
+
+      acceptBtn.onclick =
+      ()=>{
+
+        answerCall(data);
+
+      };
+
+      rejectBtn.onclick =
+      ()=>{
+
+        incoming.classList.remove(
+          "active"
+        );
+
+      };
+
+    }
+
+  }
+
+);
+
+/* BUTTONS */
+
+voiceBtn.onclick =
+()=>{
+
+  createCall(false);
+
+};
+
+videoBtn.onclick =
+()=>{
+
+  createCall(true);
+
+};
+
+/* END CALL */
+
+endBtn.onclick =
+async ()=>{
+
+  if(localStream){
+
+    localStream
+    .getTracks()
+    .forEach(track=>{
+
+      track.stop();
+
+    });
+
+  }
+
+  if(peerConnection){
+
+    peerConnection.close();
+
+  }
+
+  localVideo.srcObject =
+  null;
+
+  remoteVideo.srcObject =
+  null;
+
+  callStatus.innerText =
+  "Call Ended";
+
+  await deleteDoc(
+
+    doc(
+      db,
+      "calls",
+      callId
+    )
+
+  );
+
+};
+
+/* MUTE */
+
+muteBtn.onclick =
+()=>{
+
+  muted = !muted;
+
+  localStream
+  ?.getAudioTracks()
+  .forEach(track=>{
+
+    track.enabled =
+    !muted;
+
+  });
+
+  muteBtn.innerHTML =
+  muted
+  ?
+  `<i class="fa-solid fa-microphone-slash"></i>`
+  :
+  `<i class="fa-solid fa-microphone"></i>`;
+
+};
+
+/* CAMERA */
+
+cameraBtn.onclick =
+()=>{
+
+  cameraOff =
+  !cameraOff;
+
+  localStream
+  ?.getVideoTracks()
+  .forEach(track=>{
+
+    track.enabled =
+    !cameraOff;
+
+  });
+
+};
+
+</script>
+
+</body>
+</html>
